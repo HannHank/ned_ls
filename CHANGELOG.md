@@ -2,6 +2,19 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-11-10
+
+### Added
+
+- VS Code: `ned.logLevel` setting for the language server's log level.
+- VS Code: syntax highlighting for NED files, so no other extension is needed for it anymore.
+- VS Code: `.ned` and `.ini` files that `files.associations` maps to another language are left to that extension, so ned_ls can be used alongside other OMNeT++ extensions.
+
+### Changed
+
+- VS Code: the language IDs are now `nedls-ned` and `nedls-ini` instead of `OMNeT++ NED` and `OMNeT++ INI`, which the official omnetpp-vscode extension uses as well. Update `files.associations` entries and language-specific settings such as `"[OMNeT++ NED]"` accordingly.
+- VS Code: the extension only attaches to files with its own language IDs, no longer to every `*.ned` / `*.ini` path.
+
 ## [0.3.0] - 2026-10-29
 
 ### Added

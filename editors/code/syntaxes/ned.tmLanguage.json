@@ -1,0 +1,76 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "information_for_contributors": [
+    "Converted from editors/sublime/NED.sublime-syntax, which is based on the MIT-licensed NED grammar",
+    "of omnetpp-vscode <= 0.0.4 (Copyright (c) 2024 OpenSim Ltd.), see LICENSE-omnetpp-vscode."
+  ],
+  "name": "NED (ned_ls)",
+  "scopeName": "source.ned.nedls",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#properties" },
+    { "include": "#strings" },
+    { "include": "#operators" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#keywords" },
+    { "include": "#numbers" }
+  ],
+  "repository": {
+    "comments": {
+      "match": "//.*$",
+      "name": "comment.line.double-slash.ned"
+    },
+    "properties": {
+      "match": "@[a-zA-Z]+",
+      "name": "entity.name.tag.ned"
+    },
+    "strings": {
+      "begin": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.ned" }
+      },
+      "end": "(\")|$",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.end.ned" }
+      },
+      "name": "string.quoted.double.ned",
+      "patterns": [
+        { "match": "\\\\.", "name": "constant.character.escape.ned" }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "match": "<-->|-->|<--", "name": "keyword.operator.arrow.ned" },
+        { "match": "\\.\\.", "name": "keyword.operator.range.ned" }
+      ]
+    },
+    "types": {
+      "match": "\\b(?:inout|input|output|bool|double|int|string|object|xml|volatile)\\b",
+      "name": "storage.type.common.ned"
+    },
+    "constants": {
+      "match": "\\b(?:true|false|undefined|nan|inf|null|nullptr)\\b",
+      "name": "constant.language.ned"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(?:channel|channelinterface|simple|module|network|moduleinterface|parameters|gates|types|submodules|connections|allowunconnected|extends|for|if|import|like|package|property|parent)\\b",
+          "name": "keyword.other.ned"
+        },
+        {
+          "match": "\\b(?:sizeof|const|default|ask|this|index|typename)\\b",
+          "name": "keyword.other.ned"
+        }
+      ]
+    },
+    "numbers": {
+      "match": "\\b(\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)([a-zA-Z]+)?\\b",
+      "captures": {
+        "1": { "name": "constant.numeric.ned" },
+        "2": { "name": "keyword.other.unit.ned" }
+      }
+    }
+  }
+}

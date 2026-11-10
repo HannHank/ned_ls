@@ -16,17 +16,82 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as vscode from 'vscode';
+import { minimatch } from "minimatch";
 
 import {
 	Disposable,
 	Executable,
 	LanguageClient,
 	LanguageClientOptions,
-	ServerOptions,
 } from "vscode-languageclient/node";
 
 let client: LanguageClient;
 
+function getLogLevel(): string {
+	return vscode.workspace.getConfiguration('ned').get<string>('logLevel', 'info');
+}
+
+const NED_LANG = "nedls-ned";
+const INI_LANG = "nedls-ini";
+
+// language files.associations assigns to this uri
+function associatedLanguage(uri: vscode.Uri): string | undefined {
+	const assoc = workspace.getConfiguration("files", uri).get<Record<string, string>>("associations") ?? {};
+	let best: { pattern: string, lang: string } | undefined;
+	for (const [pattern, lang] of Object.entries(assoc)) {
+		const target = pattern.includes("/") ? uri.path : path.posix.basename(uri.path);
+		// check pattern against the full path if it contains a slash, otherwise against the basename
+		if (minimatch(target, pattern, { dot: true, nocase: true }) && (!best || pattern.length > best.pattern.length)) {
+			best = { pattern, lang };
+		}
+	}
+	// returns the language id that files.associations assigns to the given uri, or undefined if none
+	return best?.lang;
+}
+
+// false if VS Code assigns this .ned/.ini file to another extension's language
+function handledByNedLs(uri: vscode.Uri): boolean {
+	const ours = uri.path.endsWith(".ned") ? NED_LANG : uri.path.endsWith(".ini") ? INI_LANG : undefined;
+	if (!ours) {
+		return true;
+	}
+	// open document → VS Code already resolved its language 
+	const doc = workspace.textDocuments.find(d => d.uri.toString() === uri.toString());
+	if (doc) {
+		return doc.languageId === ours;
+	}
+	// not open → server publishes workspace-wide, so check the associations ourselves
+	const lang = associatedLanguage(uri);
+	return lang === undefined || lang === ours;
+}
+
+function createClient(command: string, traceOutputChannel: vscode.LogOutputChannel): LanguageClient {
+	const run: Executable = {
+		command,
+		options: {
+			env: {
+				...process.env,
+				// eslint-disable-next-line @typescript-eslint/naming-convention
+				RUST_LOG: getLogLevel(),
+			},
+		},
+	};
+	const clientOptions: LanguageClientOptions = {
+		documentSelector: [
+			{ scheme: "file", language: NED_LANG },
+			{ scheme: "file", language: INI_LANG },
+		],
+		middleware: {
+			// drop diagnostics for files another extension handles (https://github.com/HannHank/ned_ls/issues/1)
+			handleDiagnostics(uri, diagnostics, next) {
+				// [] clears stale markers
+				next(uri, handledByNedLs(uri) ? diagnostics : []);
+			},
+		},
+		traceOutputChannel,
+	};
+	return new LanguageClient("ned_ls", "ned language server", { run, debug: run }, clientOptions);
+}
 
 export function getServerPath(context: vscode.ExtensionContext): string {
 
@@ -74,37 +139,20 @@ export async function activate(context: ExtensionContext) {
 
 	const traceOutputChannel = vscode.window.createOutputChannel("Ned Language Server Trace", { log: true });
 
-	const run: Executable = {
-		command,
-		options: {
-			env: {
-				...process.env,
-				// eslint-disable-next-line @typescript-eslint/naming-convention
-				RUST_LOG: "info", // TODO: make it configurable via settings
-			},
-		},
-	};
-	const serverOptions: ServerOptions = {
-		run,
-		debug: run,
-	};
-
-	let clientOptions: LanguageClientOptions = {
-		documentSelector: [
-			{ scheme: "file", language: "OMNeT++ NED" },
-			{ scheme: "file", language: "OMNeT++ INI" },
-
-			// fallback patterns 
-			{ scheme: "file", pattern: "**/*.ned" },
-			{ scheme: "file", pattern: "**/*.ini" }
-		],
-		traceOutputChannel,
-	};
-
 	// Create the language client and start the client.
-	client = new LanguageClient("ned_ls", "ned language server", serverOptions, clientOptions);
+	client = createClient(command, traceOutputChannel);
 	// activateInlayHints(context);
 	client.start();
+
+	context.subscriptions.push(workspace.onDidChangeConfiguration(async e => {
+		// files.associations decides which .ned/.ini files we handle
+		if (e.affectsConfiguration('ned.logLevel') || e.affectsConfiguration('files.associations')) {
+			// fresh client → picks up the new log level and republishes diagnostics through the filter (restart() keeps the old options)
+			await client.dispose();
+			client = createClient(command, traceOutputChannel);
+			await client.start();
+		}
+	}));
 }
 
 export function deactivate(): Thenable<void> | undefined {

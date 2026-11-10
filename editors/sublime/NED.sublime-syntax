@@ -1,6 +1,7 @@
 %YAML 1.2
 ---
 # I used the TEXTMATE grammar from opp as a base
+# (omnetpp-vscode <= 0.0.4, MIT, Copyright (c) 2024 OpenSim Ltd., see LICENSE-omnetpp-vscode)
 name: NED
 scope: source.ned
 version: 2

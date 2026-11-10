@@ -299,7 +299,27 @@ or in VS Code: open the Extensions view, click the ... menu on the top and choos
 >[!Note]
 >- `goto_definition` works via `F12` or `Ctrl+Click` on a symbol. On Linux you can go back using `Strg+Alt+-`. 
 
-**Syntax Highlighting** via the [omnetpp-vscode-extension](https://github.com/omnetpp/omnetpp-vscode) is also possible in parallel. 
+#### Settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `ned.serverPath` | `""` | Absolute path to a `ned_ls` binary. If empty, the bundled binary is used, then the `PATH`. |
+| `ned.logLevel` | `info` | Log level of the language server: `off`, `error`, `warn`, `info`, `debug` or `trace`. Logs appear in the *ned language server* output channel. |
+
+#### Using ned_ls together with other OMNeT++ extensions
+
+ned_ls ships its own syntax highlighting for NED and INI files. Its language IDs are `nedls-ned` and `nedls-ini`.
+
+Other extensions, such as the official [omnetpp-vscode](https://github.com/omnetpp/omnetpp-vscode) (with its own language server since 1.0), register `.ned` and `.ini` files too. If several of them are installed, VS Code picks one language per file type on its own, so choose explicitly in your `settings.json`. To use ned_ls for both:
+
+```json
+"files.associations": {
+	"*.ned": "nedls-ned",
+	"*.ini": "nedls-ini"
+}
+```
+
+To use ned_ls only for NED files and another extension for INI files, map `*.ini` to that extension's language ID instead, for example `"OMNeT++ INI"` for omnetpp-vscode. ned_ls then provides no completion, hover or diagnostics for those files.
 
 ### Zed
 

@@ -9,6 +9,7 @@
 		"vscode": "^1.125.0"
 	},
 	"dependencies": {
+		"minimatch": "11.0.5",
 		"vscode-languageclient": "10.1.2"
 	},
 	"devDependencies": {
@@ -21,8 +22,8 @@
 		"@vscode/vsce": "^4.0.0",
 		"cross-env": "^10.1.0",
 		"esbuild": "^0.28.1",
-		"eslint": "10.13.0",
-		"glob": "13.0.6",
+		"eslint": "10.14.0",
+		"glob": "14.0.4",
 		"mocha": "12.0.3",
 		"npm-run-all2": "^9.0.2",
 		"ts-loader": "^9.6.2",
@@ -40,8 +41,8 @@
 	},
 	"enabledApiProposals": [],
 	"activationEvents": [
-		"onLanguage:OMNeT++ NED",
-		"onLanguage:OMNeT++ INI",
+		"onLanguage:nedls-ned",
+		"onLanguage:nedls-ini",
 		"workspaceContains:**/*.ned",
 		"workspaceContains:**/*.ini"
 	],
@@ -49,9 +50,9 @@
 	"contributes": {
 		"languages": [
 			{
-				"id": "OMNeT++ NED",
+				"id": "nedls-ned",
 				"aliases": [
-					"OMNeT++ NED",
+					"NED (ned_ls)",
 					"ned"
 				],
 				"extensions": [
@@ -59,9 +60,9 @@
 				]
 			},
 			{
-				"id": "OMNeT++ INI",
+				"id": "nedls-ini",
 				"aliases": [
-					"OMNeT++ INI",
+					"OMNeT++ INI (ned_ls)",
 					"ini"
 				],
 				"extensions": [
@@ -71,7 +72,12 @@
 		],
 		"grammars": [
 			{
-				"language": "OMNeT++ INI",
+				"language": "nedls-ned",
+				"scopeName": "source.ned.nedls",
+				"path": "./syntaxes/ned.tmLanguage.json"
+			},
+			{
+				"language": "nedls-ini",
 				"scopeName": "source.ini.omnetpp",
 				"path": "./syntaxes/omnetpp-ini.tmLanguage.json",
 				"embeddedLanguages": {
@@ -103,6 +109,19 @@
 					"type": "string",
 					"default": "",
 					"description": "Absolute path to the ned language server executable. If empty, the extension will try to find it in the system PATH."
+				},
+				"ned.logLevel": {
+					"type": "string",
+					"enum": [
+						"off",
+						"error",
+						"warn",
+						"info",
+						"debug",
+						"trace"
+					],
+					"default": "info",
+					"description": "Log level of the language server (sets RUST_LOG)."
 				}
 			}
 		}
@@ -115,5 +134,5 @@
 		"watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
 		"package": "vsce package --no-dependencies"
 	},
-	"packageManager": "pnpm@12.14.0"
+	"packageManager": "pnpm@12.18.0"
 }
