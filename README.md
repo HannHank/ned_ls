@@ -306,12 +306,9 @@ or in VS Code: open the Extensions view, click the ... menu on the top and choos
 | `ned.serverPath` | `""` | Absolute path to a `ned_ls` binary. If empty, the bundled binary is used, then the `PATH`. |
 | `ned.logLevel` | `info` | Log level of the language server: `off`, `error`, `warn`, `info`, `debug` or `trace`. Logs appear in the *ned language server* output channel. |
 
-#### Using ned_ls together with other OMNeT++ extensions
+#### Configure file association 
 
-ned_ls ships its own syntax highlighting for NED and INI files. Its language IDs are `nedls-ned` and `nedls-ini`.
-
-Other extensions, such as the official [omnetpp-vscode](https://github.com/omnetpp/omnetpp-vscode) (with its own language server since 1.0), register `.ned` and `.ini` files too. If several of them are installed, VS Code picks one language per file type on its own, so choose explicitly in your `settings.json`. To use ned_ls for both:
-
+You can configure it through the `settings.json`. To use ned_ls for both:
 ```json
 "files.associations": {
 	"*.ned": "nedls-ned",

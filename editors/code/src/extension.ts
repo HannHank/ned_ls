@@ -65,6 +65,82 @@ function handledByNedLs(uri: vscode.Uri): boolean {
 	return lang === undefined || lang === ours;
 }
 
+// official extension 
+const OFFICIAL_EXT = "opensim.omnetpp-vscode";
+const OFFICIAL_INI_LANG = "OMNeT++ INI";
+// i changed the ids from >0.3.0 
+const OLD_LANGS = new Map([["OMNeT++ NED", NED_LANG], ["OMNeT++ INI", INI_LANG]]);
+const PROMPT_DISMISSED_KEY = "associationPromptDismissed";
+
+let prompting = false;
+
+// asks once which extension handles .ned/.ini files, otherwise VS Code picks one by registration order
+async function checkAssociations(context: ExtensionContext): Promise<void> {
+	if (prompting || context.globalState.get<boolean>(PROMPT_DISMISSED_KEY)) {
+		return;
+	}
+	const files = workspace.getConfiguration("files");
+	const assoc = files.get<Record<string, string>>("associations") ?? {};
+	const configured = (ext: string) => Object.keys(assoc).some(pattern => pattern.toLowerCase().endsWith(ext));
+
+	// console.log("files.associations", assoc, "configured .ned", configured(".ned"), "configured .ini", configured(".ini"));
+
+	const officialInstalled = vscode.extensions.getExtension(OFFICIAL_EXT) !== undefined;
+	const never = "Don't ask again";
+
+	prompting = true;
+	try {
+
+		if (officialInstalled && !(configured(".ned") && configured(".ini"))) {
+			const both = "ned_ls for both";
+			const nedOnly = "ned_ls for NED, omnetpp-vscode for INI";
+			const choice = await vscode.window.showInformationMessage(
+				"The omnetpp-vscode extension handles .ned and .ini files too. Which extension should handle them?",
+				both, nedOnly, never,
+			);
+			if (choice === both || choice === nedOnly) {
+				// need to re-read the settings → might have changed 
+				const fresh = workspace.getConfiguration("files");
+				await fresh.update("associations", {
+					...fresh.inspect<Record<string, string>>("associations")?.globalValue,
+					"*.ned": NED_LANG,
+					"*.ini": choice === both ? INI_LANG : OFFICIAL_INI_LANG,
+				}, vscode.ConfigurationTarget.Global);
+
+			} else if (choice === never) {
+				await context.globalState.update(PROMPT_DISMISSED_KEY, true);
+			}
+		} else if (!officialInstalled && Object.values(assoc).some(lang => OLD_LANGS.has(lang))) {
+			const update = "Update";
+			const choice = await vscode.window.showWarningMessage(
+				'files.associations still uses the old ned_ls language IDs "OMNeT++ NED" / "OMNeT++ INI", so ned_ls no longer handles those files. Update them to "nedls-ned" / "nedls-ini"?',
+				update, never,
+			);
+			if (choice === update) {
+				// rewrite every settings level that still has old ids 
+				const fresh = workspace.getConfiguration("files");
+				const info = fresh.inspect<Record<string, string>>("associations");
+				
+				const levels: [Record<string, string> | undefined, vscode.ConfigurationTarget][] = [
+					[info?.globalValue, vscode.ConfigurationTarget.Global],
+					[info?.workspaceValue, vscode.ConfigurationTarget.Workspace],
+				];
+				// console.log("files.associations", assoc, "levels", levels);
+				for (const [value, target] of levels) {
+					if (value && Object.values(value).some(lang => OLD_LANGS.has(lang))) {
+						const migrated = Object.fromEntries(Object.entries(value).map(([pattern, lang]) => [pattern, OLD_LANGS.get(lang) ?? lang]));
+						await fresh.update("associations", migrated, target);
+					}
+				}
+			} else if (choice === never) {
+				await context.globalState.update(PROMPT_DISMISSED_KEY, true);
+			}
+		}
+	} finally {
+		prompting = false;
+	}
+}
+
 function createClient(command: string, traceOutputChannel: vscode.LogOutputChannel): LanguageClient {
 	const run: Executable = {
 		command,
@@ -153,6 +229,10 @@ export async function activate(context: ExtensionContext) {
 			await client.start();
 		}
 	}));
+
+	// at startup and whenever an extension gets installed or enabled 
+	checkAssociations(context).catch(console.error);
+	context.subscriptions.push(vscode.extensions.onDidChange(() => checkAssociations(context).catch(console.error)));
 }
 
 export function deactivate(): Thenable<void> | undefined {

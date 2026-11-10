@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - VS Code: `ned.logLevel` setting for the language server's log level.
 - VS Code: syntax highlighting for NED files, so no other extension is needed for it anymore.
 - VS Code: `.ned` and `.ini` files that `files.associations` maps to another language are left to that extension, so ned_ls can be used alongside other OMNeT++ extensions.
+- VS Code: if the official extension is installed, ned_ls will ask which extension is allowed to claim the `.ned` and `.ini` files. 
 
 ### Changed
 
