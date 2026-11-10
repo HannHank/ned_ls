@@ -156,6 +156,7 @@ pub fn resolve_path(input: &Path, workspace: &Path) -> Option<PathBuf> {
 }
 
 /// Extracts the current word under the cursor from Rope.
+#[allow(dead_code)]
 pub fn get_word_under_cursor(rope: &Rope, pos: Position) -> Option<String> {
     let line_idx = pos.line as usize;
     if line_idx >= rope.len_lines() {

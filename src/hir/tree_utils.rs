@@ -41,16 +41,36 @@ pub fn extract_field<'db>(
     })
 }
 
-pub fn get_target_node<'a>(
+/// The symbol under the cursor, shared by goto definition and hover
+pub struct SymbolAtCursor<'a> {
+    /// named node at the cursor → passed to the resolver
+    pub node: tree_sitter::Node<'a>,
+    /// its `name` child if it has one, otherwise the node itself (for example a qualified type reference)
+    pub name_node: tree_sitter::Node<'a>,
+    pub word: String,
+}
+
+pub fn symbol_at_cursor<'a>(
+    ast: &'a tree_sitter::Tree,
     byte_offset: usize,
-    ast: Option<&'a tree_sitter::Tree>,
-) -> Option<tree_sitter::Node<'a>> {
-    let node = ast?
+    rope: &Rope,
+) -> Option<SymbolAtCursor<'a>> {
+    let mut node = ast
         .root_node()
         .descendant_for_byte_range(byte_offset, byte_offset)?;
-    // Name is always hit first
-    match node.kind() {
-        "name" => node.parent(),
-        _ => None,
+
+    // skipping over non-named nodes to get to the actual symbol node
+    while !node.is_named()
+        && let Some(parent) = node.parent()
+    {
+        node = parent;
     }
+
+    let name_node = node.child_by_field_name("name").unwrap_or(node);
+    let word = text_for_node(&name_node, rope)?;
+    Some(SymbolAtCursor {
+        node,
+        name_node,
+        word,
+    })
 }

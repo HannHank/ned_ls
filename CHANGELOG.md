@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - VS Code: the language IDs are now `nedls-ned` and `nedls-ini` instead of `OMNeT++ NED` and `OMNeT++ INI`, which the official omnetpp-vscode extension uses as well. Update `files.associations` entries and language-specific settings such as `"[OMNeT++ NED]"` accordingly.
 - VS Code: the extension only attaches to files with its own language IDs, no longer to every `*.ned` / `*.ini` path.
 
+### Fixed
+
+- NED: hover over a type reference was not working correctly → only for the type declaration
+
 ## [0.3.0] - 2026-10-29
 
 ### Added

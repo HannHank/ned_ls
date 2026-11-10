@@ -1,6 +1,6 @@
 use crate::Backend;
 use crate::db::Db;
-use crate::hir::tree_utils::get_target_node;
+use crate::hir::tree_utils::symbol_at_cursor;
 use crate::utils;
 use std::panic::AssertUnwindSafe;
 use tower_lsp::jsonrpc::Result;
@@ -36,16 +36,15 @@ fn resolve_hover(db: &crate::db::RootLspDatabase, uri: &Url, position: Position)
     let char_offset = utils::position_to_char(source_rope, position);
     let byte_offset = source_rope.char_to_byte(char_offset);
 
-    let word = utils::get_word_under_cursor(source_rope, position)?;
-
     let ast = db.get_ast_for_file(&ned_input)?;
-    let t_node = get_target_node(byte_offset, Some(&ast))?;
+
+    let symbol = symbol_at_cursor(&ast, byte_offset, source_rope)?;
 
     let resolver = crate::goto_definition::ScopeResolver::new(db, ned_input);
 
     // Resolve the symbol to find its Definition
     let resolved_decl = resolver
-        .resolve(&t_node, byte_offset, &word)?
+        .resolve(&symbol.node, byte_offset, &symbol.word)?
         .first()?
         .clone();
 

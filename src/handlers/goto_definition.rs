@@ -3,7 +3,7 @@ use crate::db::Db;
 use crate::goto_definition::GotoResult;
 use crate::goto_definition::gd_ini_goto_definition;
 use crate::hir;
-use crate::hir::tree_utils::text_for_node;
+use crate::hir::tree_utils::{SymbolAtCursor, symbol_at_cursor};
 use crate::utils::{self};
 use std::panic::AssertUnwindSafe;
 use tower_lsp::jsonrpc::Result;
@@ -62,36 +62,23 @@ pub async fn handle(
             return GotoResult::NoWord;
         };
 
-        let Some(node) = ast
-            .root_node()
-            .descendant_for_byte_range(byte_offset, byte_offset)
+        let Some(SymbolAtCursor {
+            node,
+            name_node,
+            word,
+        }) = symbol_at_cursor(&ast, byte_offset, rope)
         else {
             return GotoResult::NoWord;
         };
 
-        log::debug!(
-            "Node at cursor: kind='{}', text='{}'",
-            node.kind(),
-            text_for_node(&node, rope).unwrap_or("<invalid>".to_string())
-        );
-
-        let mut t_node = node;
-
-        // skipping over non-named nodes to get to the actual symbol node
-        while !t_node.is_named() && t_node.parent().is_some() {
-            t_node = t_node.parent().unwrap();
-        }
-
-        // Try to get the `name` child if this node has one, otherwise use the node's text
-        let name_node = t_node.child_by_field_name("name").unwrap_or(t_node);
-        let word = text_for_node(&name_node, rope).unwrap_or_default();
+        log::debug!("Node at cursor: kind='{}', text='{}'", node.kind(), word);
 
         let node_span = hir::Span {
             start: name_node.start_byte(),
             end: name_node.end_byte(),
         };
 
-        if let Some(resolved_list) = resolver.resolve(&t_node, byte_offset, &word) {
+        if let Some(resolved_list) = resolver.resolve(&node, byte_offset, &word) {
             let links: Vec<tower_lsp::lsp_types::LocationLink> = resolved_list
                 .iter()
                 .filter_map(|resolved| resolved.to_location_link(&db, rope, node_span))
