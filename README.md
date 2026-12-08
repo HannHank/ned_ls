@@ -320,8 +320,28 @@ To use ned_ls only for NED files and another extension for INI files, map `*.ini
 
 ### Zed
 
-- Install the official tree-sitter support for ned and msg files from omnetpp: [omnetpp-zed](https://github.com/omnetpp/omnetpp-zed) via the extension tab
-- Now use the **Install Dev Extension** and select the *zed* folder of the **ned_ls** repository
+Install **ned-ls** from Zed's extensions page. 
+
+To try a local checkout instead, run **zed: install dev extension** and select the `editors/zed` folder of this repository.
+
+The extension also highlights `.msg` files, so it replaces [omnetpp-zed](https://github.com/omnetpp/omnetpp-zed). 
+
+#### INI files
+
+Not every `.ini` file is an OMNeT++ file, so the extension only picks up:
+
+- files named `omnetpp.ini`
+- other `.ini` files whose first line is `[General]`, `[Config ...]`, `include ...`, a `**.` setting or `network = ...`
+
+For INI files that start differently, for example with a comment, add a `.zed/settings.json` to your OMNeT++ project. This only affects that project:
+
+```json
+{
+  "file_types": {
+    "OMNeT++ INI (ned_ls)": ["*.ini"]
+  }
+}
+```
 
 #### Locating the binary
 
@@ -329,9 +349,9 @@ The extension looks for the server in this order:
 
 1. An explicit path from your `settings.json` (see below).
 2. `ned_ls` on your `PATH`.
+3. A binary downloaded from the latest [GitHub release](https://github.com/HannHank/ned_ls/releases) (Linux and macOS on x86_64/arm64, Windows on x86_64).
 
-So if `ned_ls` is on your `PATH` — for instance via `cargo install --path .`, which puts it in `~/.cargo/bin` — **no configuration is needed at all**. You only need to set a
-path if the binary lives somewhere unusual, or if you want to run a specific build:
+So **no configuration is needed at all**. You only need to set a path if you want to run a specific build, for example one you compiled yourself:
 
 ```json
 {

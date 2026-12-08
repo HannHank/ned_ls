@@ -1,6 +1,6 @@
-id = "ned_ls"
-name = "Ned Language Server"
-description = "A modern, incremental Language Server for OMNeT++ (NED & INI). Requires the omnetpp extension for NED files."
+id = "ned-ls"
+name = "OMNeT++ NED & INI Language Server"
+description = "Language server for OMNeT++ NED and INI files, with syntax highlighting and outline for NED, MSG and INI."
 version = "0.4.0"
 schema_version = 1
 authors = ["Johann Hanke <hanke.johann@gmail.com>"]
@@ -8,8 +8,20 @@ repository = "https://github.com/HannHank/ned_ls"
 
 [language_servers.ned_ls]
 name = "Ned Language Server"
-languages = ["OMNeT++ NED", "OMNeT++ INI"]
+languages = ["NED (ned_ls)", "OMNeT++ INI (ned_ls)"]
+
+[language_servers.ned_ls.language_ids]
+"NED (ned_ls)" = "nedls-ned"
+"OMNeT++ INI (ned_ls)" = "nedls-ini"
+
+[grammars.ned]
+repository = "https://github.com/HannHank/tree-sitter-ned"
+rev = "917b02e7f5a641ae9a67829cdbedbb8132c3e73d"
 
 [grammars.omnetpp_ini]
 repository = "https://github.com/HannHank/tree-sitter-ini"
-commit = "648fc76549bdba3999e794e906898e5e24666e51"
+rev = "648fc76549bdba3999e794e906898e5e24666e51"
+
+[grammars.msg]
+repository = "https://github.com/omnetpp/tree-sitter-msg"
+rev = "0bb7510fa9f23afb7fa74306f556b1ddd6656cdc"

@@ -1,4 +1,6 @@
-name = "OMNeT++ INI"
+name = "OMNeT++ INI (ned_ls)"
 grammar = "omnetpp_ini"
-path_suffixes = ["ini"]
+path_suffixes = ["omnetpp.ini"]
+# other OMNeT++ INI files are recognized by their first line, so unrelated .ini files (tox.ini, php.ini...) are not claimed 
+first_line_pattern = '^\s*(\[(General|Config\s+[^\]]+)\]|include\s|\*\*\.|network\s*=)'
 line_comments = ["#"]
