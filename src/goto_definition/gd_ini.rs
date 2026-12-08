@@ -1,3 +1,4 @@
+use crate::goto_definition::ResolvedDefinition;
 use crate::semantics::{
     ini::{NetworkState, parse_ini_key},
     ned::shared::match_glob,
@@ -17,6 +18,30 @@ pub fn gd_ini_goto_definition(
     let ini_hir = crate::hir::ini::lower_to_hir(db, ini_file);
 
     for section in ini_hir.sections(db) {
+        // network keyword is part of the config
+        if let Some(network_kv) = section.configs(db).iter().find(|kv| {
+            kv.key.text(db) == "network"
+                && byte_offset >= kv.value_span.start
+                && byte_offset <= kv.value_span.end
+        }) {
+            let mut diagnostics = Vec::new();
+            let mut ctx = crate::semantics::shared::ValidationCtx::new(db, &mut diagnostics, 0);
+            let Some(network_def) = crate::semantics::ini::validate_network::validate_network_def(
+                db,
+                &mut ctx,
+                ini_file,
+                network_kv.value,
+                network_kv.value_span,
+                false,
+            ) else {
+                return Vec::new();
+            };
+            return ResolvedDefinition::Module(network_def)
+                .to_location_link(db, rope, network_kv.value_span)
+                .into_iter()
+                .collect();
+        }
+
         // Check if the cursor is within the sections span
         for assignment in section.assignments(db) {
             if byte_offset >= assignment.key_span.start && byte_offset <= assignment.key_span.end {
