@@ -1,6 +1,12 @@
 # Changelog
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## [0.5.0] - 2026-12-8
+
+### Added
+
+- Zed: ready for the Zed extension store. 
+- INI: go to definition on the network name in `network = ...` jumps to the network declaration.
 
 ## [0.4.0] - 2026-11-10
 
