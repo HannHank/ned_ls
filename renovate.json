@@ -10,6 +10,21 @@
 				"patch"
 			],
 			"automerge": true
+		},
+		{
+			"matchPackageNames": [
+				"@types/vscode"
+			],
+			"enabled": false
+		},
+		{
+			"matchPackageNames": [
+				"@types/node"
+			],
+			"matchUpdateTypes": [
+				"major"
+			],
+			"enabled": false
 		}
 	]
 }
